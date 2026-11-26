@@ -27,6 +27,12 @@ fdf() {
     ($FIND --type f "$@" | fzf) || return
 }
 
+#################
+
+rmzone() {
+    $FIND 'Zone.Identifier' -x rm
+}
+
 # =============================================================================
 # Build & Run
 # =============================================================================
@@ -34,9 +40,10 @@ fdf() {
 # Execute and save project-specific commands.
 # Use 'run --help' for usage information.
 RUN_HELP=$(cat <<'EOF'
-Usage: run [OPTION] [COMMAND...]
+Usage: run [OPTION]
 
-Execute and save a project-specific command.
+Execute a saved project-specific command.
+Use --edit to create or modify the command.
 
 Commands are saved separately for each Git repository.
 Outside Git repositories, the current directory is used.
@@ -98,21 +105,21 @@ run() {
 
             return "$status"
             ;;
+
+        --*)
+            echo "run: unknown option: $1" >&2
+            return 1
+            ;;
     esac
 
+    # Any non-flag arguments are not allowed
     if (( $# > 0 )); then
-        mkdir -p "$storage" || return 1
+        echo "run: unexpected arguments: $1" >&2
+        echo "run: use --edit to set or edit the command" >&2
+        return 1
+    fi
 
-        if (( $# == 1 )); then
-            printf '%s\n' "$1" > "$file" || return 1
-        else
-            {
-                printf '%q ' "$@"
-                printf '\n'
-            } > "$file" || return 1
-        fi
-
-    elif [[ ! -s "$file" ]]; then
+    if [[ ! -s "$file" ]]; then
         echo "run: no saved command for $project" >&2
         return 1
     fi
@@ -123,13 +130,6 @@ run() {
     )
 }
 
-twf() {
-    tmux display-popup -E -w 100% -h 35% -y 100% \
-      "tmux list-windows -F '#{window_index}: #{window_name}' |
-       fzf --layout=default |
-       cut -d: -f1 |
-       xargs -r tmux select-window -t"
-}
 
 tsf() {
     if [[ -n "$TMUX" ]]; then
@@ -146,4 +146,30 @@ tsf() {
         [[ -n "$session" ]] &&
             tmux attach-session -t "$session"
     fi
+}
+
+tnew() {
+    local args=(-c "$HOME")
+
+    if [[ -n "$1" ]]; then
+        args+=(-s "$1")
+    fi
+
+    if [[ -z "$TMUX" ]]; then
+        tmux new-session -A "${args[@]}"
+    else
+        local session
+
+        session=$(tmux new-session -d -P -F '#{session_id}' "${args[@]}") &&
+            tmux switch-client -t "$session"
+    fi
+}
+
+troot() {
+    if [[ -z "$TMUX" ]]; then
+        echo "Error: Not inside tmux" >&2
+        return 1
+    fi
+
+    tmux set-option @project_root "$PWD"
 }
