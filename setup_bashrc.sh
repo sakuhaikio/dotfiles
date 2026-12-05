@@ -23,6 +23,9 @@ add_block "Load user functions" \
 add_block "Load plugins" \
     '[ -f ~/.bash_plugins ] && source ~/.bash_plugins'
 
+add_block "Disable command completion on empty prompt" \
+    'shopt -s no_empty_cmd_completion'
+
 # WSL integration
 if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
     add_block "WSL integration" \
