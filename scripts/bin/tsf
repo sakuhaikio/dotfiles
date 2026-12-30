@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+set -e
+
+if [[ -n "${TMUX:-}" ]]; then
+    exec tmux display-popup -E -w 100% -h 35% -y 100% \
+        "tmux list-sessions -F '#{session_name}' |
+         fzf --layout=default --border=none --info=inline |
+         xargs -r tmux switch-client -t"
+else
+    session=$(tmux list-sessions -F '#{session_name}' |
+              fzf --layout=default) || exit 1
+
+    if [[ -n "$session" ]]; then
+        exec tmux attach-session -t "$session"
+    fi
+fi

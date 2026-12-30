@@ -1,7 +1,3 @@
-[user]
-	email = john.doe@example.com
-	name = John Doe
-
 [core]
     editor = vim
 

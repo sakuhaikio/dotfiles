@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+set -e
+
+file=$("${FIND:-fdfind}" --type f --hidden --exclude build --exclude .git "$@" | fzf) || exit 1
+
+exec vim "$file"

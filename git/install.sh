@@ -18,16 +18,16 @@ user_name="$(git config --global --get user.name || true)"
 user_email="$(git config --global --get user.email || true)"
 
 if [[ -z "$user_name" || -z "$user_email" ]]; then
-    echo "Error: existing Git user information was not found."
-    echo
-    echo "Configure it first with:"
-    echo '  git config --global user.name "John Doe"'
-    echo '  git config --global user.email "john.doe@example.com"'
+    echo "Error: existing Git user information was not found." >&2
+    echo >&2
+    echo "Configure it first with:" >&2
+    echo '  git config --global user.name "John Doe"' >&2
+    echo '  git config --global user.email "john.doe@example.com"' >&2
     exit 1
 fi
 
 # Preserve the previous configuration as a backup.
-if [[ -f "$TARGET_CONFIG" ]]; then
+if [[ -f "$TARGET_CONFIG" && ! -e "$BACKUP_CONFIG" && ! -L "$BACKUP_CONFIG" ]]; then
     cp -- "$TARGET_CONFIG" "$BACKUP_CONFIG"
     echo "Previous configuration backed up to:"
     echo "  $BACKUP_CONFIG"
@@ -40,7 +40,6 @@ cp -- "$SOURCE_CONFIG" "$TARGET_CONFIG"
 git config --global user.name "$user_name"
 git config --global user.email "$user_email"
 
-echo
 echo "Git configuration installed successfully."
 echo "User:  $user_name"
 echo "Email: $user_email"

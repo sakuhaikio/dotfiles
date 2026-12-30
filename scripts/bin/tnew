@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+set -e
+
+args=(-c "$HOME")
+
+if [[ -n "${1:-}" ]]; then
+    args+=(-s "$1")
+fi
+
+if [[ -z "$TMUX" ]]; then
+    tmux new-session -A "${args[@]}"
+else
+    session=$(tmux new-session -d -P -F '#{session_id}' "${args[@]}")
+    tmux switch-client -t "$session"
+fi

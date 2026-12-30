@@ -17,4 +17,17 @@ export VISUAL=vim
 # Windows
 # =============================================================================
 
-export WINHOME='/mnt/c/Users/saku'
+if [[ -n "${WSL_DISTRO_NAME:-}" && -z "${WINHOME:-}" ]]; then
+    export WINHOME="$(wslpath "$(
+        /mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null |
+        tr -d '\r'
+    )")"
+fi
+
+# =============================================================================
+# PATH
+# =============================================================================
+
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
+fi

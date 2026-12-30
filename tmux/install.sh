@@ -4,6 +4,6 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-ln -sf "$SCRIPT_DIR/.tmux.conf" "$HOME/.tmux.conf"
+ln -sfT "$SCRIPT_DIR/.tmux.conf" "$HOME/.tmux.conf"
 
 echo "Tmux dotfiles installed."

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+set -e
+
+"${FIND:-fdfind}" --type f "$@" | fzf

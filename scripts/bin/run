@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+
+set -e
+
+show_help() {
+    cat <<'EOF'
+Usage: run [OPTION]
+
+Execute a saved project-specific command.
+Use --edit to create or modify the command.
+
+Commands are saved separately for each Git repository.
+Outside Git repositories, the current directory is used.
+
+Options:
+  -h, --help     Show this help message
+  --show         Show the saved command
+  --clear        Remove the saved command
+  -e, --edit     Edit or create the saved command
+EOF
+}
+
+storage="$HOME/.local/state/run"
+
+project=$(git rev-parse --show-toplevel 2>/dev/null) || project="$PWD"
+
+id=$(printf '%s' "$project" | sha256sum)
+id=${id%% *}
+
+file="$storage/$id"
+
+case "${1:-}" in
+    --show)
+        if [[ ! -s "$file" ]]; then
+            echo "run: no saved command for $project" >&2
+            exit 1
+        fi
+
+        exec cat "$file"
+        ;;
+
+    --clear)
+        if [[ ! -f "$file" ]]; then
+            echo "run: no saved command for $project" >&2
+            exit 1
+        fi
+
+        exec rm -- "$file"
+        ;;
+
+    -h|--help)
+        show_help
+        exit 0
+        ;;
+
+    -e|--edit)
+        mkdir -p "$storage"
+
+        status=0
+        vim "$file" || status=$?
+
+        if [[ -f "$file" && ! -s "$file" ]]; then
+            rm -- "$file"
+        fi
+
+        exit "$status"
+        ;;
+
+    --*)
+        echo "run: unknown option: $1" >&2
+        exit 1
+        ;;
+esac
+
+if (( $# > 0 )); then
+    echo "run: unexpected arguments: $1" >&2
+    echo "run: use --edit to set or edit the command" >&2
+    exit 1
+fi
+
+if [[ ! -s "$file" ]]; then
+    echo "run: no saved command for $project" >&2
+    exit 1
+fi
+
+cd "$project"
+
+exec bash "$file"
